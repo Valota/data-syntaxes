@@ -195,11 +195,12 @@
         },
         "product": {
             "title": "Which product's releases this is",
-            "description": "platform is the Valotalive platform (the releases repository), wall is Valota Wall (wall-releases).",
+            "description": "platform is the Valotalive platform (the releases repository), wall is Valota Wall (wall-releases), apps is the Valotalive apps and sources (releases-apps). apps has no release day: current is everything the apps' default branches have that live does not run yet, previous is null and history does not start over.",
             "type": "string",
             "enum": [
                 "platform",
-                "wall"
+                "wall",
+                "apps"
             ]
         },
         "updated": {
