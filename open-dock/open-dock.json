@@ -1,0 +1,326 @@
+{
+    "$id": "https:\/\/raw.githubusercontent.com\/Valota\/data-syntaxes\/refs\/heads\/master\/open-dock\/open-dock.json",
+    "$schema": "http:\/\/json-schema.org\/draft-07\/schema#",
+    "description": "Open Dock data syntax for Valotalive",
+    "type": "object",
+    "properties": {
+        "time": {
+            "title": "When the source last fetched the schedule, as seconds from unix epoch",
+            "description": "The channel server reads this as the payload's latestContent. Always present.",
+            "type": "integer",
+            "minimum": 0,
+            "vlt": {
+                "formattedDateWithinFromNow": [
+                    0,
+                    0,
+                    "d",
+                    "X"
+                ]
+            }
+        },
+        "warehouse": {
+            "title": "The Open Dock facility this source instance follows",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "title": "Warehouse's identifier in Open Dock",
+                    "type": "string",
+                    "faker": {
+                        "string.uuid": []
+                    }
+                },
+                "name": {
+                    "title": "Facility name, as shown in the app's header",
+                    "type": "string",
+                    "faker": "company.name"
+                },
+                "timezone": {
+                    "title": "Facility's IANA timezone, e.g. \"America\/Chicago\"",
+                    "description": "Every preformatted local date and time in this payload is already in this zone. A display needs it only when it does its own date maths.",
+                    "type": "string",
+                    "faker": {
+                        "arrayElement": [
+                            ["America\/Chicago", "America\/New_York", "Europe\/Helsinki"]
+                        ]
+                    }
+                },
+                "timezoneAbbreviation": {
+                    "title": "Short zone label to print beside a time, e.g. \"EST\"",
+                    "description": "null when the zone has no abbreviation for the current date.",
+                    "type": ["string", "null"],
+                    "faker": {
+                        "arrayElement": [
+                            ["EST", "CST", "EET"]
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "name",
+                "timezone",
+                "timezoneAbbreviation"
+            ]
+        },
+        "docks": {
+            "title": "The facility's docks, in the order they should be shown",
+            "description": "Grid views use this as their column order. Empty only when the facility has no docks, in which case there are no appointments either.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "Dock's identifier in Open Dock",
+                        "description": "Appointments reference this in dockId.",
+                        "type": "string",
+                        "faker": {
+                            "string.uuid": []
+                        }
+                    },
+                    "name": {
+                        "title": "Dock's name, e.g. \"Receiving Dock\"",
+                        "type": "string",
+                        "faker": {
+                            "arrayElement": [
+                                ["Receiving Dock", "Shipping Dock", "Work-in Dock"]
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ]
+            }
+        },
+        "appointments": {
+            "title": "Appointments in the fetched window, earliest first",
+            "description": "An empty array means the facility has nothing scheduled; a display should then declare itself not ready rather than render an empty table.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "title": "Appointment's identifier in Open Dock",
+                        "type": "string",
+                        "faker": {
+                            "string.uuid": []
+                        }
+                    },
+                    "confirmationNumber": {
+                        "title": "Confirmation number, the \"Conf #\" column",
+                        "type": "string",
+                        "faker": {
+                            "string.numeric": [5]
+                        }
+                    },
+                    "refNumber": {
+                        "title": "Carrier's reference or PO number",
+                        "description": "null when the facility does not require one.",
+                        "type": ["string", "null"],
+                        "faker": {
+                            "string.numeric": [7]
+                        }
+                    },
+                    "start": {
+                        "title": "Appointment start as seconds from unix epoch",
+                        "type": "integer",
+                        "minimum": 0,
+                        "vlt": {
+                            "formattedDateWithinFromNow": [
+                                0,
+                                2,
+                                "d",
+                                "X"
+                            ]
+                        }
+                    },
+                    "end": {
+                        "title": "Appointment end as seconds from unix epoch",
+                        "description": "Derived from the load type's duration when Open Dock reports no explicit end.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "vlt": {
+                            "formattedDateWithinFromNow": [
+                                0,
+                                2,
+                                "d",
+                                "X"
+                            ]
+                        }
+                    },
+                    "startDate": {
+                        "title": "Start date in the facility's timezone, as YYYY-MM-DD",
+                        "description": "Preformatted so a display never has to convert zones. Group rows by this for a day separator.",
+                        "type": "string",
+                        "vlt": {
+                            "formattedDateWithinFromNow": [
+                                0,
+                                2,
+                                "d",
+                                "YYYY-MM-DD"
+                            ]
+                        }
+                    },
+                    "startTime": {
+                        "title": "Start time of day in the facility's timezone, as HH:MM",
+                        "type": "string",
+                        "faker": {
+                            "arrayElement": [
+                                ["07:30", "08:00", "09:00", "10:30", "14:00", "15:30"]
+                            ]
+                        }
+                    },
+                    "endTime": {
+                        "title": "End time of day in the facility's timezone, as HH:MM",
+                        "type": "string",
+                        "faker": {
+                            "arrayElement": [
+                                ["08:30", "09:00", "10:00", "11:30", "15:00", "16:30"]
+                            ]
+                        }
+                    },
+                    "durationMinutes": {
+                        "title": "Length of the appointment in minutes",
+                        "description": "Grid views size a block from this rather than subtracting the timestamps.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "faker": {
+                            "arrayElement": [
+                                [30, 60, 90, 120]
+                            ]
+                        }
+                    },
+                    "status": {
+                        "title": "Where the appointment is in its lifecycle",
+                        "description": "Open Dock's own status values, verbatim. Displays colour the status pill from these; \"Cancelled\" and \"NoShow\" are the two that mean nothing will happen at the dock.",
+                        "type": "string",
+                        "enum": [
+                            "Requested",
+                            "Scheduled",
+                            "Arrived",
+                            "InProgress",
+                            "Completed",
+                            "NoShow",
+                            "Cancelled"
+                        ]
+                    },
+                    "type": {
+                        "title": "Kind of booking",
+                        "description": "\"Standard\" is a normal appointment. \"Reserve\" is a held slot with no carrier yet, shown in the legend as RESERVED. \"Preparation\" is prep time attached to a standard appointment.",
+                        "type": "string",
+                        "enum": [
+                            "Standard",
+                            "Reserve",
+                            "Preparation"
+                        ]
+                    },
+                    "direction": {
+                        "title": "Direction of the load, from the load type",
+                        "description": "null when the load type does not declare one.",
+                        "type": ["string", "null"],
+                        "enum": [
+                            "Inbound",
+                            "Outbound",
+                            "Inbound\/Outbound",
+                            "Load",
+                            "Unload",
+                            null
+                        ]
+                    },
+                    "dockId": {
+                        "title": "Identifier of the dock this appointment sits at",
+                        "description": "Always matches one of the entries in docks.",
+                        "type": "string",
+                        "faker": {
+                            "string.uuid": []
+                        }
+                    },
+                    "dockName": {
+                        "title": "Name of that dock, denormalised for list views",
+                        "type": "string",
+                        "faker": {
+                            "arrayElement": [
+                                ["Receiving Dock", "Shipping Dock", "Work-in Dock"]
+                            ]
+                        }
+                    },
+                    "loadTypeName": {
+                        "title": "Load type's name, e.g. \"Metal\"",
+                        "description": "null when the appointment's load type could not be resolved.",
+                        "type": ["string", "null"],
+                        "faker": {
+                            "arrayElement": [
+                                ["Metal", "Glass", "Dry Van", "Reefer"]
+                            ]
+                        }
+                    },
+                    "carrierCompany": {
+                        "title": "Carrier company that booked the slot",
+                        "description": "null for a Reserve appointment, which has no carrier yet.",
+                        "type": ["string", "null"],
+                        "faker": {
+                            "arrayElement": [
+                                ["Nova Logistics", "Freitas Freight", "Orion Cargo Inc", "Luna Transport", "Orbit Transportation", "Andromeda Freight"]
+                            ]
+                        }
+                    },
+                    "carrierContact": {
+                        "title": "Email of the person who booked, the \"Carrier Contact\" column",
+                        "description": "null for a Reserve appointment or when the booking user has been removed.",
+                        "type": ["string", "null"],
+                        "faker": "internet.email"
+                    },
+                    "notes": {
+                        "title": "Free-text note left on the appointment",
+                        "description": "null when there is none.",
+                        "type": ["string", "null"],
+                        "faker": "lorem.sentence"
+                    }
+                },
+                "required": [
+                    "id",
+                    "confirmationNumber",
+                    "refNumber",
+                    "start",
+                    "end",
+                    "startDate",
+                    "startTime",
+                    "endTime",
+                    "durationMinutes",
+                    "status",
+                    "type",
+                    "direction",
+                    "dockId",
+                    "dockName",
+                    "loadTypeName",
+                    "carrierCompany",
+                    "carrierContact",
+                    "notes"
+                ]
+            }
+        },
+        "options": {
+            "title": "Display options coming from the source's own configuration",
+            "type": "object",
+            "properties": {
+                "title": {
+                    "title": "Title the app shows instead of the facility name",
+                    "description": "null when the customer did not set one; fall back to warehouse.name.",
+                    "type": ["string", "null"],
+                    "faker": "company.name"
+                }
+            },
+            "required": [
+                "title"
+            ]
+        }
+    },
+    "required": [
+        "options",
+        "time",
+        "warehouse",
+        "docks",
+        "appointments"
+    ]
+}
