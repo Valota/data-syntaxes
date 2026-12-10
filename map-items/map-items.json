@@ -1,17 +1,23 @@
 {
   "$id": "https:\/\/raw.githubusercontent.com\/Valota\/data-syntaxes/master/map-items/map-items.json",
   "$schema": "http:\/\/json-schema.org\/draft-07\/schema#",
-  "description": "Coordinate list",
-  "type": "array",
-  "items": {
-   "type": "object",
-   "properties": {
-    "valota_location":{
-     "title":"coordinate pair",
-     "type":"array",
-     "items": {
-      "type": "number",
-      "title": "coordinate"
+  "description": "Coordinate list: the places in data, as the apps read them (valota.Sources.get().data)",
+  "type": "object",
+  "required": ["data"],
+  "properties": {
+   "data": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "valota_location":{
+       "title":"coordinate pair, null (or nulls) when not known",
+       "type":["array","null"],
+       "items": {
+        "type": ["number","null"],
+        "title": "coordinate"
+       }
+      }
      }
     }
    }
